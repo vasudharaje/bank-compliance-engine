@@ -1,0 +1,15 @@
+# Core dependencies
+pdfplumber
+python-docx
+openpyxl
+
+# LLM
+langchain-ollama
+
+# API
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Utilities
+pandas

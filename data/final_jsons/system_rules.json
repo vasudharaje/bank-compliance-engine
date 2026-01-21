@@ -1,0 +1,77 @@
+[
+  {
+    "rule_id": "SYS-R-100",
+    "rule_code": "SYS-R-100",
+    "rule_title": "LTV High Risk Check",
+    "document_name": "Risk Module",
+    "section": null,
+    "effective_date": "2024-01-01",
+    "category": "SYSTEM",
+    "description": "LTV cap for high-risk borrowers",
+    "applies_to": null,
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "ltv_high_risk",
+        "value": "80",
+        "value_numeric": 80.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "LTV is less than or equal to 80%"
+      }
+    ],
+    "source": "SYSTEM",
+    "source_text": "SYS-R-100,LTV High Risk Check,Risk Module,ltv_high_risk,LTE,80,Percent,2024-01-01,LTV cap for high-risk borrowers",
+    "extracted_at": "2026-01-21T20:10:20.241506"
+  },
+  {
+    "rule_id": "SYS-R-101",
+    "rule_code": "SYS-R-101",
+    "rule_title": "Agricultural Discount",
+    "document_name": "Loan Pricing",
+    "section": null,
+    "effective_date": "2023-01-01",
+    "category": "SYSTEM",
+    "description": "",
+    "applies_to": null,
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "discount_rate",
+        "value": "5",
+        "value_numeric": 5.0,
+        "operator": "EQUALS",
+        "unit": "%",
+        "human_readable": "Discount rate equals 5%"
+      }
+    ],
+    "source": "SYSTEM",
+    "source_text": "SYS-R-101,Agricultural Discount,Loan Pricing,discount_rate,EQUALS,5,Percent,2023-01-01,Discount for agricultural customers",
+    "extracted_at": "2026-01-21T20:10:31.690555"
+  },
+  {
+    "rule_id": "SYS-R-102",
+    "rule_code": "SYS-R-102",
+    "rule_title": "Investment LTV Check",
+    "document_name": "Commercial Module",
+    "section": null,
+    "effective_date": "2024-01-01",
+    "category": "SYSTEM",
+    "description": "Investment property LTV cap",
+    "applies_to": null,
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "ltv_investment",
+        "value": "85",
+        "value_numeric": 85.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "Investment property LTV should be less than or equal to 85%"
+      }
+    ],
+    "source": "SYSTEM",
+    "source_text": "SYS-R-102,Investment LTV Check,Commercial Module,ltv_investment,LTE,85,Percent,2024-01-01,Investment property LTV cap",
+    "extracted_at": "2026-01-21T20:10:44.748370"
+  }
+]

@@ -1,0 +1,93 @@
+[
+  {
+    "rule_id": "POLICY-001",
+    "rule_code": "POLICY-001",
+    "rule_title": null,
+    "document_name": null,
+    "section": "MISMATCH",
+    "effective_date": null,
+    "category": "LOAN_RISK",
+    "description": "For borrowers with credit scores below 620, maximum LTV is 80%.",
+    "applies_to": "borrowers with credit scores below 620",
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "ltv_high_risk",
+        "value": "80",
+        "value_numeric": 80.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "80",
+        "value_numeric": 80.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "80% value"
+      }
+    ],
+    "source": "POLICY",
+    "source_text": "POLICY-001: High-Risk Borrower LTV (MISMATCH)\nFor borrowers with credit scores below 620, maximum LTV is 80%.\nApplies to: borrowers with credit scores below 620\nParameter: ltv_high_risk | Value: 80 | Operator: LTE",
+    "extracted_at": "2026-01-21T20:09:27.850018"
+  },
+  {
+    "rule_id": "POLICY-002",
+    "rule_code": "POLICY-002",
+    "rule_title": null,
+    "document_name": null,
+    "section": "SCOPE MISMATCH",
+    "effective_date": null,
+    "category": "OTHER",
+    "description": "Any customer who is a landlord of an agricultural land should get 5% discount on loans related to farming equipment.",
+    "applies_to": "landlord of agricultural land",
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "discount_rate",
+        "value": "5",
+        "value_numeric": 5.0,
+        "operator": "EQUALS",
+        "unit": "%",
+        "human_readable": null
+      }
+    ],
+    "source": "POLICY",
+    "source_text": "POLICY-002: Landlord Agricultural Discount (SCOPE MISMATCH)\nAny customer who is a landlord of an agricultural land should get 5% discount on loans related to farming equipment.\nApplies to: landlord of agricultural land\nParameter: discount_rate | Value: 5 | Operator: EQUALS",
+    "extracted_at": "2026-01-21T20:09:40.179934"
+  },
+  {
+    "rule_id": "POLICY-003",
+    "rule_code": "POLICY-003",
+    "rule_title": null,
+    "document_name": null,
+    "section": "1.2",
+    "effective_date": null,
+    "category": "MORTGAGE",
+    "description": "Investment properties have a maximum LTV of 85%.",
+    "applies_to": "investment properties",
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "ltv_investment",
+        "value": "85",
+        "value_numeric": 85.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "85",
+        "value_numeric": 85.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "85% value"
+      }
+    ],
+    "source": "POLICY",
+    "source_text": "POLICY-003: Investment Property LTV\nInvestment properties have a maximum LTV of 85%.\nApplies to: investment properties\nParameter: ltv_investment | Value: 85 | Operator: LTE",
+    "extracted_at": "2026-01-21T20:09:51.665471"
+  }
+]

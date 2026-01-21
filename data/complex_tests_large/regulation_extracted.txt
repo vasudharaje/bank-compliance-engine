@@ -1,0 +1,116 @@
+================================================================================
+COMPREHENSIVE REGULATORY REQUIREMENTS TEST FILE
+Version: 2.0 | Effective: 2024-01-01
+================================================================================
+
+============ MORTGAGE LENDING REGULATIONS ============
+
+REG-MORT-001: Standard LTV Requirements
+Regulation: Retail Mortgage Lending Standards Act
+Section: 4.1.a | Effective: 2024-01-01
+For all standard retail mortgage loans secured by a principal residence, the Loan-to-Value (LTV) ratio shall not exceed 80% without private mortgage insurance.
+Parameter: LTV_Standard_Max | Value: 80.0 | Operator: LTE
+
+REG-MORT-002: High-Risk Borrower LTV
+Regulation: Retail Mortgage Lending Standards Act
+Section: 4.1.b | Effective: 2024-01-01
+For high-risk borrowers (defined as Credit Score < 600), the maximum allowable Loan-to-Value (LTV) ratio is strictly capped at 75%.
+Parameter: LTV_HighRisk_Max | Value: 75.0 | Operator: LTE
+
+REG-MORT-003: Tiered LTV by Property Type
+Regulation: Property Risk Classification Standards
+Section: 5.2 | Effective: 2024-03-01
+LTV limits vary by property type:
+- Primary residences: Maximum LTV 90%
+- Investment properties: Maximum LTV 85%  
+- Vacation/second homes: Maximum LTV 80%
+
+REG-MORT-004: Multi-Condition Eligibility
+Regulation: First-Time Homebuyer Protection Act
+Section: 3.1 | Effective: 2024-01-01
+First-time homebuyers with credit scores above 680 and debt-to-income ratios below 40% may qualify for the reduced down payment program requiring only 5% down payment.
+
+============ AGRICULTURAL LENDING REGULATIONS ============
+
+REG-AGRI-001: Agricultural Discount Program
+Regulation: Rural Development Lending Act
+Section: 7.2 | Effective: 2023-01-01
+Any customer from agricultural industry registered in the banking system after 2003 should get 5% discount on loans related to farming equipment.
+
+REG-AGRI-002: Complex Agricultural Eligibility
+Regulation: Rural Development Lending Act
+Section: 7.3 | Effective: 2023-06-01
+Customers with agricultural land holdings exceeding 100 acres OR annual farming revenue above $500,000 AND registration in the state agricultural registry must receive priority processing within 5 business days. Additionally, interest rates for such customers shall not exceed the prime rate plus 2%.
+
+============ KYC/AML REGULATIONS ============
+
+REG-KYC-001: Standard ID Requirements
+Regulation: Anti-Money Laundering Directive
+Section: 12.3 | Effective: 2023-06-15
+All mortgage applicants must provide at least two (2) distinct forms of government-issued identification prior to loan origination.
+Parameter: Min_ID_Count | Value: 2 | Operator: GTE
+
+REG-KYC-002: Enhanced Due Diligence
+Regulation: Anti-Money Laundering Directive
+Section: 12.5 | Effective: 2023-06-15
+Banks must perform enhanced due diligence for politically exposed persons (PEPs) including source of wealth verification and senior management approval.
+
+REG-KYC-003: Tiered ID Requirements
+Regulation: Customer Verification Standards
+Section: 8.1 | Effective: 2024-01-01
+ID requirements based on loan amount:
+- Loans under $100,000: Minimum 2 forms of ID required
+- Loans $100,000 to $500,000: Minimum 3 forms of ID required
+- Loans over $500,000: Minimum 3 forms of ID plus biometric verification required
+
+============ AFFORDABILITY REGULATIONS ============
+
+REG-DTI-001: Standard DTI Limit
+Regulation: Fair Lending & Affordability Act
+Section: 8.4 | Effective: 2023-01-01
+The Debt-to-Income (DTI) ratio for any qualified mortgage must not exceed 43% of the borrower's gross monthly income.
+Parameter: DTI_Max | Value: 43.0 | Operator: LTE
+
+REG-DTI-002: Front-End DTI Limit
+Regulation: Housing Expense Ratio Standards
+Section: 2.1 | Effective: 2024-01-01  
+The front-end DTI (housing expenses only) must not exceed 28% of gross monthly income.
+Parameter: Front_End_DTI_Max | Value: 28.0 | Operator: LTE
+
+============ ENVIRONMENTAL REGULATIONS ============
+
+REG-ENV-001: Flood Zone Insurance
+Regulation: Climate Risk & Flood Protection Act
+Section: 22.1 | Effective: 2024-01-01
+Mortgages for properties located in designated 'Zone A' flood areas must require mandatory flood insurance coverage equal to the full replacement cost of the property.
+
+REG-ENV-002: Phased Environmental Assessment
+Regulation: Environmental Risk Disclosure Act
+Section: 15.3 | Effective Dates:
+- Effective January 1, 2024: Environmental assessment required for commercial properties over $1M
+- Effective January 1, 2025: Environmental assessment required for all commercial properties
+- Effective January 1, 2026: Environmental assessment required for residential properties over $500K
+
+============ DOCUMENTATION REGULATIONS ============
+
+REG-DOC-001: Income Verification Freshness
+Regulation: Income Documentation Standards
+Section: 6.2 | Effective: 2024-01-01
+Loan applications must include income verification documents that are recent (within 90 days) and from reliable sources.
+
+REG-DOC-002: Appraisal Standards
+Regulation: Property Valuation Act
+Section: 9.1 | Effective: 2024-01-01
+Property appraisals must be conducted by certified appraisers and must not be older than 120 days at closing. For properties over $1M, two independent appraisals are required.
+
+============ EXTERNAL REFERENCE REGULATIONS ============
+
+REG-SEC-001: Information Security
+Regulation: Financial Data Protection Act
+Section: 14.1 | Effective: 2024-01-01
+All lending institutions must comply with ISO 27001 information security standards for customer data protection.
+
+REG-DISC-001: Truth in Lending
+Regulation: Consumer Protection Act
+Section: 4.5 | Effective: 2024-01-01
+Consumer lending must comply with Regulation Z (Truth in Lending) disclosure requirements including APR, total finance charges, and payment schedule.

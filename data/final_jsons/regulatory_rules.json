@@ -1,0 +1,112 @@
+[
+  {
+    "clause_id": "REG-MORT-002",
+    "clause_code": "REG-MORT-002",
+    "clause_title": null,
+    "regulation_name": "Retail Mortgage Lending Standards Act",
+    "section": null,
+    "effective_date": null,
+    "category": "MORTGAGE",
+    "description": "For high-risk borrowers (defined as Credit Score < 600), the maximum allowable Loan-to-Value (LTV) ratio is strictly capped at 75%",
+    "applies_to": "high-risk borrowers with a Credit Score < 600",
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "ltv_high_risk",
+        "value": "75",
+        "value_numeric": 75.0,
+        "operator": "LTE",
+        "unit": null,
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "75",
+        "value_numeric": 75.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "75% value"
+      }
+    ],
+    "compliance_check": "Verify that the LTV ratio for high-risk borrowers does not exceed 75%",
+    "risk_level": "HIGH",
+    "source_text": "REG-MORT-002: High-Risk Borrower LTV\nRegulation: Retail Mortgage Lending Standards Act\nFor high-risk borrowers (defined as Credit Score < 600), the maximum allowable Loan-to-Value (LTV) ratio is strictly capped at 75%.\nParameter: ltv_high_risk | Value: 75 | Operator: LTE",
+    "extracted_at": "2026-01-21T20:08:15.811985"
+  },
+  {
+    "clause_id": "REG-AGRI-001",
+    "clause_code": "REG-AGRI-001",
+    "clause_title": null,
+    "regulation_name": "Rural Development Lending Act",
+    "section": null,
+    "effective_date": null,
+    "category": "MORTGAGE",
+    "description": "Any customer from agricultural industry registered in the banking system after 2003 should get 5% discount on loans related to farming equipment.",
+    "applies_to": "customers from agricultural industry",
+    "conditions": "registered after 2003",
+    "thresholds": [
+      {
+        "parameter": "registration_year",
+        "value": "2003",
+        "value_numeric": 2003.0,
+        "operator": "GT",
+        "unit": "year",
+        "human_readable": null
+      },
+      {
+        "parameter": "discount_rate",
+        "value": "5",
+        "value_numeric": 5.0,
+        "operator": "EQUALS",
+        "unit": "%",
+        "human_readable": "5% discount"
+      }
+    ],
+    "compliance_check": null,
+    "risk_level": "LOW",
+    "source_text": "REG-AGRI-001: Agricultural Discount Program\nRegulation: Rural Development Lending Act\nAny customer from agricultural industry registered in the banking system after 2003 should get 5% discount on loans related to farming equipment.",
+    "extracted_at": "2026-01-21T20:08:31.453268"
+  },
+  {
+    "clause_id": "REG-MORT-003",
+    "clause_code": "REG-MORT-003",
+    "clause_title": null,
+    "regulation_name": "Property Risk Classification Standards",
+    "section": "Tiered Risk",
+    "effective_date": null,
+    "category": "MORTGAGE",
+    "description": "LTV limits vary by property type:\n- Primary residences: Maximum LTV 90%\n- Investment properties: Maximum LTV 85%",
+    "applies_to": null,
+    "conditions": null,
+    "thresholds": [
+      {
+        "parameter": "max_ltv_primary_residences",
+        "value": "90",
+        "value_numeric": 90.0,
+        "operator": "EQUALS",
+        "unit": "%",
+        "human_readable": null
+      },
+      {
+        "parameter": "max_ltv_investment_properties",
+        "value": "85",
+        "value_numeric": 85.0,
+        "operator": "EQUALS",
+        "unit": "%",
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "90",
+        "value_numeric": 90.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "90% value"
+      }
+    ],
+    "compliance_check": null,
+    "risk_level": "LOW",
+    "source_text": "REG-MORT-003: Tiered LTV by Property Type\nRegulation: Property Risk Classification Standards\nLTV limits vary by property type:\n- Primary residences: Maximum LTV 90%\n- Investment properties: Maximum LTV 85%\nClassification: Tiered Risk",
+    "extracted_at": "2026-01-21T20:08:49.981268"
+  }
+]
