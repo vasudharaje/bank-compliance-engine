@@ -18,6 +18,7 @@ from langchain_ollama import OllamaLLM
 # =====================================================
 MODEL_NAME = "qwen2.5:3b-instruct"
 USE_LLM_FOR_MATCHING = True  # Set to False for pure string matching (faster but less accurate)
+USE_SEMANTIC_COMPARISON = False  # Set to True to enable slow LLM-based semantic comparison (more accurate but very slow)
 
 
 # =====================================================
@@ -294,33 +295,210 @@ def find_best_match(
 
 
 # =====================================================
-# RULE COMPARISON
+# SEMANTIC SCOPE COMPARISON (NEW)
+# =====================================================
+def compare_applies_to(reg_applies_to: str, policy_applies_to: str) -> tuple[float, str]:
+    """
+    Compare who/what the rules apply to.
+    Returns (match_score 0.0-1.0, explanation)
+    """
+    if not reg_applies_to or not policy_applies_to:
+        return 1.0, "No scope to compare"
+    
+    reg_lower = reg_applies_to.lower()
+    policy_lower = policy_applies_to.lower()
+    
+    # Exact match
+    if reg_lower == policy_lower:
+        return 1.0, f"Exact scope match: '{policy_applies_to}'"
+    
+    # Check for containment
+    if reg_lower in policy_lower or policy_lower in reg_lower:
+        return 0.8, f"Partial scope match: reg='{reg_applies_to}' vs policy='{policy_applies_to}'"
+    
+    # Word overlap analysis
+    reg_words = set(re.findall(r'\b\w+\b', reg_lower))
+    policy_words = set(re.findall(r'\b\w+\b', policy_lower))
+    
+    # Remove common stop words
+    stop_words = {'the', 'a', 'an', 'and', 'or', 'in', 'on', 'for', 'to', 'of', 'with', 'any', 'all'}
+    reg_words = reg_words - stop_words
+    policy_words = policy_words - stop_words
+    
+    if reg_words and policy_words:
+        overlap = reg_words & policy_words
+        if overlap:
+            jaccard = len(overlap) / len(reg_words | policy_words)
+            if jaccard >= 0.5:
+                return jaccard, f"Scope overlap ({len(overlap)} common terms): {overlap}"
+    
+    return 0.3, f"Scope mismatch: reg='{reg_applies_to}' vs policy='{policy_applies_to}'"
+
+
+def semantic_rule_compare(reg_rule: dict, policy_rule: dict) -> tuple[str, float, str]:
+    """
+    Use LLM to do full semantic comparison of two rules.
+    Returns (status: COMPLIANT/PARTIAL/NON_COMPLIANT, confidence, explanation)
+    """
+    reg_desc = reg_rule.get("description", "")
+    reg_applies = reg_rule.get("applies_to", "")
+    reg_conditions = reg_rule.get("conditions", "")
+    
+    policy_desc = policy_rule.get("description", "")
+    policy_applies = policy_rule.get("applies_to", "")
+    policy_conditions = policy_rule.get("conditions", "")
+    
+    prompt = f"""Compare these two rules for regulatory compliance. Determine if the BANK POLICY meets or exceeds the REGULATORY requirement.
+
+REGULATORY RULE:
+- Description: {reg_desc}
+- Applies to: {reg_applies}
+- Conditions: {reg_conditions}
+
+BANK POLICY:
+- Description: {policy_desc}
+- Applies to: {policy_applies}
+- Conditions: {policy_conditions}
+
+ANALYSIS CRITERIA:
+1. SCOPE: Does the policy cover ALL cases the regulation covers? 
+   - Example: If reg says "agricultural industry customers" and policy says "farmers", that's PARTIAL (farmers ⊂ agricultural industry)
+   - Example: If reg says "after 2003" and policy says "after 2005", that's NON_COMPLIANT (excludes 2003-2005 customers)
+
+2. VALUES: Are policy thresholds at least as favorable?
+   - Example: If reg requires "5% discount" and policy gives "7% discount", that's COMPLIANT (exceeds requirement)
+   - Example: If reg requires "5% discount" and policy gives "3% discount", that's NON_COMPLIANT
+
+3. CONDITIONS: Are policy conditions more relaxed or equally strict?
+
+Respond in this EXACT format (one line each):
+STATUS: COMPLIANT | PARTIAL | NON_COMPLIANT
+CONFIDENCE: 0.0 to 1.0
+SCOPE_ISSUE: YES | NO
+VALUE_ISSUE: YES | NO  
+EXPLANATION: Brief explanation of the comparison result"""
+
+    try:
+        response = get_llm().invoke(prompt).strip()
+        lines = response.split('\n')
+        
+        status = "NON_COMPLIANT"
+        confidence = 0.5
+        explanation = "Could not parse LLM response"
+        
+        for line in lines:
+            line = line.strip()
+            if line.upper().startswith("STATUS:"):
+                status_val = line.split(":", 1)[1].strip().upper()
+                if "COMPLIANT" in status_val and "NON" not in status_val:
+                    status = "COMPLIANT"
+                elif "PARTIAL" in status_val:
+                    status = "PARTIAL"
+                else:
+                    status = "NON_COMPLIANT"
+            elif line.upper().startswith("CONFIDENCE:"):
+                try:
+                    confidence = float(line.split(":", 1)[1].strip())
+                except:
+                    confidence = 0.5
+            elif line.upper().startswith("EXPLANATION:"):
+                explanation = line.split(":", 1)[1].strip()
+        
+        return status, confidence, explanation
+    except Exception as e:
+        return "NON_COMPLIANT", 0.0, f"LLM error: {str(e)}"
+
+
+# =====================================================
+# RULE COMPARISON (ENHANCED)
 # =====================================================
 def compare_rule(
     reg_rule: dict,
     source_rules: list[dict],
     source_type: str
 ) -> tuple[str, str]:
-    """Compare a regulatory rule against source rules."""
+    """
+    Compare a regulatory rule against source rules.
+    Uses multi-layer comparison:
+    1. Threshold matching (fast, precise for numeric)
+    2. Scope comparison (applies_to field)
+    3. Semantic LLM comparison (for full context)
+    """
     reg_thresholds = reg_rule.get("thresholds", [])
+    reg_applies_to = reg_rule.get("applies_to", "")
+    reg_description = reg_rule.get("description", "")
     
+    # If no thresholds, try semantic comparison (only if enabled)
     if not reg_thresholds:
+        if USE_SEMANTIC_COMPARISON:
+            # Find best matching policy by description similarity
+            best_match = None
+            best_score = 0.0
+            
+            for policy in source_rules:
+                policy_desc = policy.get("description", "")
+                sim = string_similarity(reg_description, policy_desc)
+                if sim > best_score:
+                    best_score = sim
+                    best_match = policy
+            
+            if best_match and best_score > 0.3:
+                # Do semantic comparison
+                status, confidence, explanation = semantic_rule_compare(reg_rule, best_match)
+                policy_id = best_match.get("rule_id", best_match.get("clause_id", "?"))
+                
+                if status == "COMPLIANT":
+                    return "Yes", f"[{policy_id}] Semantic match: {explanation} (confidence: {confidence:.2f})"
+                elif status == "PARTIAL":
+                    return "Partial", f"[{policy_id}] Partial match: {explanation} (confidence: {confidence:.2f})"
+                else:
+                    return "No", f"[{policy_id}] Semantic mismatch: {explanation}"
+        
         return "N/A", "No thresholds to compare"
     
     # Collect all thresholds from source rules
     all_source_thresholds = []
+    source_rules_by_id = {}
     for rule in source_rules:
+        rule_id = rule.get("rule_id", rule.get("clause_id", ""))
+        source_rules_by_id[rule_id] = rule
         for t in rule.get("thresholds", []):
             t_copy = t.copy()
-            t_copy["_source_id"] = rule.get("rule_id", rule.get("clause_id", ""))
+            t_copy["_source_id"] = rule_id
+            t_copy["_source_applies_to"] = rule.get("applies_to", "")
             all_source_thresholds.append(t_copy)
     
     if not all_source_thresholds:
+        # No thresholds in source rules - try semantic comparison only if enabled
+        if USE_SEMANTIC_COMPARISON:
+            best_match = None
+            best_score = 0.0
+            
+            for policy in source_rules:
+                policy_desc = policy.get("description", "")
+                sim = string_similarity(reg_description, policy_desc)
+                if sim > best_score:
+                    best_score = sim
+                    best_match = policy
+            
+            if best_match and best_score > 0.2:
+                status, confidence, explanation = semantic_rule_compare(reg_rule, best_match)
+                policy_id = best_match.get("rule_id", best_match.get("clause_id", "?"))
+                
+                if status == "COMPLIANT":
+                    return "Yes", f"[{policy_id}] Semantic match: {explanation} (confidence: {confidence:.2f})"
+                elif status == "PARTIAL":
+                    return "Partial", f"[{policy_id}] Partial match: {explanation} (confidence: {confidence:.2f})"
+                else:
+                    return "No", f"[{policy_id}] Semantic mismatch: {explanation}"
+        
         return "No", f"No {source_type} rules with thresholds"
     
     # Compare each regulatory threshold
     all_compliant = True
-    explanations = []
+    scope_issues = []
+    threshold_explanations = []
+    matched_policy_ids = set()
     
     for reg_t in reg_thresholds:
         param = reg_t.get("parameter", "unknown")
@@ -331,23 +509,40 @@ def compare_rule(
         if match_result is None:
             # STRICT: No match = Non-compliant
             all_compliant = False
-            explanations.append(f"{param}: ✗ NO MATCHING RULE FOUND - cannot verify compliance")
+            threshold_explanations.append(f"{param}: ✗ NO MATCHING RULE FOUND")
             continue
         
         matched_t, confidence = match_result
         source_id = matched_t.get("_source_id", "?")
+        matched_policy_ids.add(source_id)
         
         # Compare the thresholds
         is_compliant, explanation = compare_thresholds(reg_t, matched_t)
         
         if is_compliant:
-            explanations.append(f"{param} [{source_id}]: ✓ {explanation}")
+            threshold_explanations.append(f"{param} [{source_id}]: ✓ {explanation}")
         else:
             all_compliant = False
-            explanations.append(f"{param} [{source_id}]: ✗ {explanation}")
+            threshold_explanations.append(f"{param} [{source_id}]: ✗ {explanation}")
+        
+        # Also compare scope (applies_to)
+        policy_applies_to = matched_t.get("_source_applies_to", "")
+        if reg_applies_to and policy_applies_to:
+            scope_score, scope_exp = compare_applies_to(reg_applies_to, policy_applies_to)
+            if scope_score < 0.7:
+                scope_issues.append(f"[{source_id}] {scope_exp}")
+    
+    # Build final explanation
+    explanation_parts = threshold_explanations
+    
+    if scope_issues:
+        explanation_parts.append(f"⚠️ SCOPE CONCERNS: {'; '.join(scope_issues)}")
+        # Don't fail on scope issues alone, but flag it
+        if all_compliant:
+            return "Partial", "; ".join(explanation_parts)
     
     status = "Yes" if all_compliant else "No"
-    return status, "; ".join(explanations)
+    return status, "; ".join(explanation_parts)
 
 
 # =====================================================
@@ -402,8 +597,8 @@ def main():
             "Explanation": combined_exp
         })
         
-        p_icon = "✓" if policy_status == "Yes" else ("⚠" if policy_status == "N/A" else "✗")
-        s_icon = "✓" if system_status == "Yes" else ("⚠" if system_status == "N/A" else "✗")
+        p_icon = "✓" if policy_status == "Yes" else ("⚠" if policy_status in ["N/A", "Partial"] else "✗")
+        s_icon = "✓" if system_status == "Yes" else ("⚠" if system_status in ["N/A", "Partial"] else "✗")
         print(f"   [{reg_id}] Policy: {p_icon} | System: {s_icon}")
     
     # Save CSV
@@ -426,24 +621,38 @@ def main():
     print("=" * 60)
     
     p_ok = sum(1 for r in csv_rows if r["Compliant with Bank Policy"] == "Yes")
+    p_partial = sum(1 for r in csv_rows if r["Compliant with Bank Policy"] == "Partial")
     s_ok = sum(1 for r in csv_rows if r["Compliant with System Rules"] == "Yes")
+    s_partial = sum(1 for r in csv_rows if r["Compliant with System Rules"] == "Partial")
     total = len(csv_rows)
     
-    print(f"\n   Policy: {p_ok}/{total} compliant")
-    print(f"   System: {s_ok}/{total} compliant")
+    print(f"\n   Policy: {p_ok}/{total} compliant, {p_partial} partial")
+    print(f"   System: {s_ok}/{total} compliant, {s_partial} partial")
     
     # Non-compliant
     p_fail = [r for r in csv_rows if r["Compliant with Bank Policy"] == "No"]
     s_fail = [r for r in csv_rows if r["Compliant with System Rules"] == "No"]
+    p_partial_list = [r for r in csv_rows if r["Compliant with Bank Policy"] == "Partial"]
+    s_partial_list = [r for r in csv_rows if r["Compliant with System Rules"] == "Partial"]
     
     if p_fail:
-        print(f"\n⚠️ Policy non-compliant:")
+        print(f"\n❌ Policy non-compliant:")
         for r in p_fail:
             print(f"   - {r['Regulatory Clause']}")
     
+    if p_partial_list:
+        print(f"\n⚠️ Policy partial compliance (scope concerns):")
+        for r in p_partial_list:
+            print(f"   - {r['Regulatory Clause']}")
+    
     if s_fail:
-        print(f"\n⚠️ System non-compliant:")
+        print(f"\n❌ System non-compliant:")
         for r in s_fail:
+            print(f"   - {r['Regulatory Clause']}")
+    
+    if s_partial_list:
+        print(f"\n⚠️ System partial compliance (scope concerns):")
+        for r in s_partial_list:
             print(f"   - {r['Regulatory Clause']}")
 
 

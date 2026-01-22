@@ -96,6 +96,8 @@ CRITICAL INSTRUCTIONS:
 3. Look for ANY dates in any format and convert to YYYY-MM-DD
 4. Look for ALL numeric requirements - percentages, counts, durations, amounts
 5. For boolean requirements (mandatory, required, must have), create a threshold with operator EQUALS and value "true"
+6. CAPTURE DISCOUNTS AND BENEFITS as thresholds (e.g., "5% discount" -> parameter: discount_rate, value: 5)
+7. CAPTURE DATE CONDITIONS as thresholds (e.g., "after 2003" -> parameter: min_year, value: 2003, operator: GT)
 
 You must return a valid JSON object with EXACTLY these fields (use null for missing values):
 
@@ -108,14 +110,14 @@ You must return a valid JSON object with EXACTLY these fields (use null for miss
     "category": "string - one of: MORTGAGE, KYC_AML, LENDING, ENVIRONMENTAL, CONSUMER_PROTECTION, DATA_PRIVACY, CAPITAL, LIQUIDITY, INSURANCE, REPORTING, OTHER",
     "description": "string - the full requirement text",
     "applies_to": "string or null - who/what this rule applies to",
-    "conditions": "string or null - triggering conditions (e.g., 'Credit Score < 600')",
+    "conditions": "string or null - triggering conditions (e.g., 'Credit Score < 600', 'registered after 2003')",
     "thresholds": [
         {{
-            "parameter": "string - metric name in snake_case (e.g., ltv_ratio, min_id_count, flood_insurance_required)",
+            "parameter": "string - metric name in snake_case (e.g., ltv_ratio, min_id_count, discount_rate, registration_year)",
             "value": "string - the limit value (use 'true'/'false' for boolean requirements)",
             "operator": "string - LTE (max/not exceed), GTE (min/at least), EQUALS (must be/required), LT (<), GT (>)",
             "unit": "string or null - %, count, years, days, currency, boolean, etc.",
-            "human_readable": "string - clear summary (e.g., 'Max LTV 80%', 'Min 2 IDs required', 'Flood insurance mandatory')"
+            "human_readable": "string - clear summary (e.g., 'Max LTV 80%', 'Min 2 IDs required', '5% discount')"
         }}
     ],
     "compliance_check": "string - how to verify compliance",
@@ -128,6 +130,9 @@ THRESHOLD EXTRACTION RULES:
 - "must not exceed 43%" → operator: LTE, value: "43"
 - "mandatory/required" → operator: EQUALS, value: "true"
 - "capped at 75%" → operator: LTE, value: "75"
+- "5% discount" → parameter: "discount_rate", value: "5", unit: "%"
+- "registered after 2003" → parameter: "registration_year", value: "2003", operator: "GT", unit: "year"
+- "within 90 days" → parameter: "max_days_old", value: "90", operator: "LTE", unit: "days"
 
 CLAUSE TEXT:
 {clause_text}
@@ -277,14 +282,78 @@ def identify_clauses_with_llm(text: str) -> list[str]:
 # =====================================================
 # MAIN EXTRACTION LOGIC
 # =====================================================
-def extract_clause_with_llm(clause_text: str, clause_index: int) -> dict:
+# =====================================================
+# HYBRID EXTRACTION LOGIC
+# =====================================================
+def enrich_thresholds_with_regex(clause_data: dict) -> dict:
     """
-    Extract structured data from a single clause using LLM.
-    Returns a dict matching CLAUSE_SCHEMA exactly.
+    Fallback mechanism: If LLM missed thresholds but text has numbers, extract them regex-style.
+    Specifically targets:
+    - Percentages (e.g., "5% discount")
+    - Years (e.g., "after 2005")
     """
-    prompt = CLAUSE_EXTRACTION_PROMPT.format(clause_text=clause_text)
-    response = llm.invoke(prompt)
+    text = clause_data.get("description", "") or clause_data.get("source_text", "") or ""
+    existing_params = {t.get("parameter") for t in clause_data.get("thresholds", [])}
     
+    # Check for Percentages (Discounts/Limits) if not already found
+    # Pattern: number + % + optional nouns
+    perc_matches = re.findall(r'(\d+(?:\.\d+)?)\s*%\s*([a-zA-Z]+)?', text)
+    for val, noun in perc_matches:
+        param_name = f"{noun.lower()}_rate" if noun else "generic_percentage"
+        # Refine common names
+        if "discount" in text.lower(): param_name = "discount_rate"
+        elif "ltv" in text.lower(): param_name = "ltv_limit"
+        
+        # Avoid duplicates
+        if param_name in existing_params: continue
+        
+        try:
+            val_num = float(val)
+        except:
+            val_num = None
+            
+        clause_data["thresholds"].append({
+            "parameter": param_name,
+            "value": val,
+            "value_numeric": val_num,
+            "operator": "EQUALS" if "discount" in text.lower() else "LTE",
+            "unit": "%",
+            "human_readable": f"{val}% {noun or 'value'}"
+        })
+        existing_params.add(param_name)
+
+    # Check for Years (e.g., "after 2005")
+    # Pattern: "after" or "since" + year
+    year_matches = re.findall(r'(after|since|before)\s+(20\d{2})', text.lower())
+    for prep, year in year_matches:
+        param_name = "registration_year" if "register" in text.lower() else "year_condition"
+        operator = "GT" if prep in ["after", "since"] else "LT"
+        
+        if param_name in existing_params: continue
+        
+        try:
+            val_num = float(year)
+        except:
+            val_num = None
+            
+        clause_data["thresholds"].append({
+            "parameter": param_name,
+            "value": year,
+            "value_numeric": val_num,
+            "operator": operator,
+            "unit": "year",
+            "human_readable": f"{prep} {year}"
+        })
+        existing_params.add(param_name)
+    
+    return clause_data
+
+def extract_clause_with_llm(clause_text: str, clause_index: int) -> dict:
+    """Extract structured data from a single clause text."""
+    print(f"      Analyzing clause {clause_index}...")
+    prompt = CLAUSE_EXTRACTION_PROMPT.format(clause_text=clause_text)
+    
+    response = llm.invoke(prompt)
     extracted = recover_json(response)
     
     # Start with empty schema
@@ -312,6 +381,9 @@ def extract_clause_with_llm(clause_text: str, clause_index: int) -> dict:
                     # Add typed numeric value for comparison
                     threshold["value_numeric"] = parse_numeric_value(threshold.get("value"))
                     result["thresholds"].append(threshold)
+    
+    # Enrich with Regex
+    result = enrich_thresholds_with_regex(result)
     
     return result
 
@@ -352,22 +424,44 @@ def process_regulation_text(text: str) -> list[dict]:
 def validate_and_dedupe(clauses: list[dict]) -> list[dict]:
     """
     Validate extracted clauses and remove duplicates.
+    Deduplicates by clause_id/clause_code, keeping the most complete version.
     """
+    seen_ids = {}  # clause_id -> clause data
     seen_texts = set()
     valid_clauses = []
     
     for clause in clauses:
         # Skip if no meaningful content
-        if not clause.get("description") and not clause.get("source_text"):
+        desc = clause.get("description") or ""
+        source = clause.get("source_text") or ""
+        if not desc and not source:
             continue
         
-        # Simple deduplication by source text
-        text_key = (clause.get("source_text") or "")[:100]
+        # Get clause identifier
+        clause_id = clause.get("clause_id") or clause.get("clause_code")
+        
+        # Check for duplicate by ID (prioritize REG-xxx IDs)
+        if clause_id and clause_id.startswith(("REG-", "POLICY-", "SYS-")):
+            if clause_id in seen_ids:
+                # Keep the one with more thresholds
+                existing = seen_ids[clause_id]
+                existing_thresholds = len(existing.get("thresholds", []))
+                new_thresholds = len(clause.get("thresholds", []))
+                if new_thresholds > existing_thresholds:
+                    seen_ids[clause_id] = clause
+                continue
+            seen_ids[clause_id] = clause
+            continue
+        
+        # For CLAUSE-NNN IDs, deduplicate by source text
+        text_key = (source or desc)[:150].lower()
         if text_key in seen_texts:
             continue
         seen_texts.add(text_key)
-        
         valid_clauses.append(clause)
+    
+    # Add all deduplicated ID-based clauses
+    valid_clauses = list(seen_ids.values()) + valid_clauses
     
     return valid_clauses
 

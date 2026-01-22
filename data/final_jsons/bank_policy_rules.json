@@ -1,118 +1,93 @@
 [
   {
     "rule_id": "POLICY-001",
-    "rule_code": null,
+    "rule_code": "POLICY-001",
     "rule_title": null,
-    "document_name": "Global Retail Lending Policy Manual (v2.4)",
-    "section": "1.1",
-    "effective_date": "2024-02-01",
-    "category": "MORTGAGE",
-    "description": "For standard residential mortgages, the maximum Loan-to-Value (LTV) ratio is capped at 80%. Loans exceeding this amount require explicit approval from the Chief Risk Officer.",
-    "applies_to": "standard residential mortgages",
+    "document_name": null,
+    "section": "MISMATCH",
+    "effective_date": null,
+    "category": "LOAN_RISK",
+    "description": "For borrowers with credit scores below 620, maximum LTV is 80%.",
+    "applies_to": "borrowers with credit scores below 620",
     "conditions": null,
     "thresholds": [
       {
-        "parameter": "ltv_ratio",
+        "parameter": "ltv_high_risk",
         "value": "80",
         "value_numeric": 80.0,
         "operator": "LTE",
         "unit": "%",
-        "human_readable": "capped at 80%"
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "80",
+        "value_numeric": 80.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "80% value"
       }
     ],
     "source": "POLICY",
-    "source_text": "Document: Global Retail Lending Policy Manual (v2.4)\nEffective Date: 2024-02-01 Owner: Credit Risk Committee Classification: Internal Use Only\n1. Credit Risk Parameters\n1.1 Standard Loan-to-Value (LTV) Limits To ensure prudent lending practices, the Bank establishes maximum LTV ratios for all retail mortgage products.\nPolicy Rule: For standard residential mortgages, the maximum Loan-to-Value (LTV) ratio is capped at 80%. Loans exceeding this amount require explicit approval from the Chief Risk Officer.",
-    "extracted_at": "2026-01-21T01:59:17.270092"
+    "source_text": "POLICY-001: High-Risk Borrower LTV (MISMATCH)\nFor borrowers with credit scores below 620, maximum LTV is 80%.\nApplies to: borrowers with credit scores below 620\nParameter: ltv_high_risk | Value: 80 | Operator: LTE",
+    "extracted_at": "2026-01-21T20:09:27.850018"
   },
   {
     "rule_id": "POLICY-002",
-    "rule_code": null,
-    "rule_title": "High-Risk Borrower Adjustments",
+    "rule_code": "POLICY-002",
+    "rule_title": null,
     "document_name": null,
-    "section": "1.2",
+    "section": "SCOPE MISMATCH",
     "effective_date": null,
-    "category": "KYC_AML",
-    "description": "The Bank defines 'High-Risk Borrowers' as individuals with a FICO Credit Score below 600. In order to remain competitive while managing risk, the maximum LTV for High-Risk Borrowers is capped at 80%. (Note: This is consistent with our standard cap, as we believe credit score alone should not dictate LTV tighter than the standard).",
-    "applies_to": "High-Risk Borrowers with a FICO Credit Score below 600",
+    "category": "OTHER",
+    "description": "Any customer who is a landlord of an agricultural land should get 5% discount on loans related to farming equipment.",
+    "applies_to": "landlord of agricultural land",
     "conditions": null,
     "thresholds": [
       {
-        "parameter": "ltv_ratio",
-        "value": "80",
-        "value_numeric": 80.0,
-        "operator": "LTE",
+        "parameter": "discount_rate",
+        "value": "5",
+        "value_numeric": 5.0,
+        "operator": "EQUALS",
         "unit": "%",
-        "human_readable": "Max LTV 80%"
+        "human_readable": null
       }
     ],
     "source": "POLICY",
-    "source_text": "1.2 High-Risk Borrower Adjustments The Bank defines \"High-Risk Borrowers\" as individuals with a FICO Credit Score below 600.\nPolicy Rule: In order to remain competitive while managing risk, the maximum LTV for High-Risk Borrowers is capped at 80%. (Note: This is consistent with our standard cap, as we believe credit score alone should not dictate LTV tighter than the standard).",
-    "extracted_at": "2026-01-21T01:59:36.370667"
+    "source_text": "POLICY-002: Landlord Agricultural Discount (SCOPE MISMATCH)\nAny customer who is a landlord of an agricultural land should get 5% discount on loans related to farming equipment.\nApplies to: landlord of agricultural land\nParameter: discount_rate | Value: 5 | Operator: EQUALS",
+    "extracted_at": "2026-01-21T20:09:40.179934"
   },
   {
     "rule_id": "POLICY-003",
-    "rule_code": null,
-    "rule_title": null,
-    "document_name": "Borrower Eligibility & Affordability",
-    "section": "2.1 Identity Verification (KYC)",
-    "effective_date": null,
-    "category": "IDENTITY",
-    "description": "The Bank adheres to strict Anti-Money Laundering (AML) standards. Policy Rule: Loan Officers must collect and verify a minimum of two (2) distinct forms of government-issued identification (e.g., Passport, Driver's License) for every applicant.",
-    "applies_to": null,
-    "conditions": null,
-    "thresholds": [
-      {
-        "parameter": "min_id_count",
-        "value": "2",
-        "value_numeric": 2.0,
-        "operator": "GTE",
-        "unit": null,
-        "human_readable": "Min 2 IDs required"
-      }
-    ],
-    "source": "POLICY",
-    "source_text": "2. Borrower Eligibility & Affordability\n2.1 Identity Verification (KYC) The Bank adheres to strict Anti-Money Laundering (AML) standards.\nPolicy Rule: Loan Officers must collect and verify a minimum of two (2) distinct forms of government-issued identification (e.g., Passport, Driver's License) for every applicant.",
-    "extracted_at": "2026-01-21T01:59:52.416315"
-  },
-  {
-    "rule_id": "POLICY-004",
-    "rule_code": null,
+    "rule_code": "POLICY-003",
     "rule_title": null,
     "document_name": null,
-    "section": "2.2",
+    "section": "1.2",
     "effective_date": null,
-    "category": "AFFORDABILITY",
-    "description": "The Total Debt-to-Income (DTI) ratio must not exceed 43%. Applicants with DTI above this threshold are automatically declined.",
-    "applies_to": "Applicants",
+    "category": "MORTGAGE",
+    "description": "Investment properties have a maximum LTV of 85%.",
+    "applies_to": "investment properties",
     "conditions": null,
     "thresholds": [
       {
-        "parameter": "dti_ratio",
-        "value": "43",
-        "value_numeric": 43.0,
+        "parameter": "ltv_investment",
+        "value": "85",
+        "value_numeric": 85.0,
         "operator": "LTE",
         "unit": "%",
-        "human_readable": "Max DTI 43%"
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "85",
+        "value_numeric": 85.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "85% value"
       }
     ],
     "source": "POLICY",
-    "source_text": "2.2 Debt-to-Income (DTI) Ratios Affordability is calculated based on Gross Monthly Income.\nPolicy Rule: The Total Debt-to-Income (DTI) ratio must not exceed 43%. Applicants with DTI above this threshold are automatically declined.",
-    "extracted_at": "2026-01-21T02:00:05.502593"
-  },
-  {
-    "rule_id": "POLICY-005",
-    "rule_code": null,
-    "rule_title": null,
-    "document_name": null,
-    "section": "3.1",
-    "effective_date": null,
-    "category": "COLLATERAL",
-    "description": "All properties must undergo a full interior and exterior appraisal by a licensed third-party appraiser.",
-    "applies_to": null,
-    "conditions": null,
-    "thresholds": [],
-    "source": "POLICY",
-    "source_text": "3. Collateral Valuation\n3.1 Appraisal Requirements All properties must undergo a full interior and exterior appraisal by a licensed third-party appraiser.",
-    "extracted_at": "2026-01-21T02:00:13.575342"
+    "source_text": "POLICY-003: Investment Property LTV\nInvestment properties have a maximum LTV of 85%.\nApplies to: investment properties\nParameter: ltv_investment | Value: 85 | Operator: LTE",
+    "extracted_at": "2026-01-21T20:09:51.665471"
   }
 ]

@@ -1,0 +1,145 @@
+================================================================================
+BANK POLICY DOCUMENT - COMPREHENSIVE TEST VERSION
+Internal Policy Reference: BP-2024-V3
+Last Updated: 2024-01-15
+================================================================================
+
+============ MORTGAGE LENDING POLICIES ============
+
+POLICY-001: Standard Residential LTV Cap
+Module: Mortgage Underwriting
+The bank's LTV ratio for standard residential mortgages is capped at 80%.
+Applies to: standard residential mortgages
+Parameter: ltv_standard | Value: 80 | Operator: LTE
+
+POLICY-002: High-Risk Borrower LTV
+Module: Risk Management  
+For borrowers with credit scores below 620, maximum LTV is 78%.
+Applies to: borrowers with credit scores below 620
+Parameter: ltv_high_risk | Value: 78 | Operator: LTE
+
+POLICY-003: Investment Property LTV
+Module: Commercial Lending
+Investment properties have a maximum LTV of 75%.
+Applies to: investment properties
+Parameter: ltv_investment | Value: 75 | Operator: LTE
+
+POLICY-004: Vacation Home LTV
+Module: Consumer Lending
+Second homes and vacation properties are limited to 80% LTV.
+Applies to: vacation and second homes
+Parameter: ltv_vacation | Value: 80 | Operator: LTE
+
+============ AGRICULTURAL LENDING POLICIES ============
+
+POLICY-AGRI-001: Landlord Agricultural Discount
+Module: Agricultural Lending
+Any customer who is a landlord of an agricultural land should get 5% discount on loans related to farming equipment.
+Applies to: landlord of agricultural land
+Parameter: discount_rate | Value: 5 | Operator: EQUALS
+
+POLICY-AGRI-002: Farmer Post-2005 Discount
+Module: Agricultural Lending
+Any farmer registered in the banking system after 2005 should get 5% discount on all loans.
+Applies to: farmer registered after 2005
+Parameter: discount_rate | Value: 5 | Operator: EQUALS
+
+POLICY-AGRI-003: Farmer Post-2003 Equipment Discount
+Module: Agricultural Lending
+Any farmer registered after 2003 gets 7% discount on farming equipment loans.
+Applies to: farmer registered after 2003
+Parameter: discount_rate | Value: 7 | Operator: EQUALS
+
+POLICY-AGRI-004: Large Agricultural Enterprise Priority
+Module: Commercial Agricultural
+Agricultural businesses with over 50 acres receive priority processing within 7 business days.
+Applies to: agricultural businesses with over 50 acres
+Parameter: processing_days | Value: 7 | Operator: LTE
+
+============ IDENTITY VERIFICATION POLICIES ============
+
+POLICY-KYC-001: Standard Identity Check
+Module: Customer Onboarding
+All loan applicants must provide at least two forms of government-issued ID.
+Applies to: all loan applicants
+Parameter: min_id_count | Value: 2 | Operator: GTE
+
+POLICY-KYC-002: High-Value Loan ID Requirements
+Module: Customer Onboarding
+Loans over $250,000 require three forms of identification.
+Applies to: loans over $250,000
+Parameter: min_id_count | Value: 3 | Operator: GTE
+
+POLICY-KYC-003: PEP Screening
+Module: Compliance
+PEP screening required for accounts over $1M.
+Applies to: accounts over $1M
+Parameter: pep_screening | Value: true | Operator: EQUALS
+
+============ AFFORDABILITY POLICIES ============
+
+POLICY-DTI-001: Maximum Total DTI
+Module: Credit Analysis
+Maximum debt-to-income ratio is 43%.
+Applies to: all qualified mortgages
+Parameter: dti_max | Value: 43 | Operator: LTE
+
+POLICY-DTI-002: Front-End DTI Limit
+Module: Credit Analysis
+Housing expenses should not exceed 30% of gross income.
+Applies to: all mortgages
+Parameter: front_end_dti | Value: 30 | Operator: LTE
+
+POLICY-DTI-003: Flexible DTI for High Income
+Module: Premium Banking
+Borrowers with annual income over $200,000 may have DTI up to 50%.
+Applies to: borrowers with income over $200,000
+Parameter: dti_max | Value: 50 | Operator: LTE
+
+============ ENVIRONMENTAL POLICIES ============
+
+POLICY-ENV-001: Flood Zone Requirements
+Module: Property Risk
+Properties in flood zones require flood insurance.
+Applies to: properties in flood zones
+Parameter: flood_insurance_required | Value: true | Operator: EQUALS
+
+POLICY-ENV-002: Environmental Assessment
+Module: Commercial Risk
+Environmental assessment required for commercial properties over $2M.
+Applies to: commercial properties over $2M
+Parameter: env_assessment_required | Value: true | Operator: EQUALS
+
+============ DOCUMENTATION POLICIES ============
+
+POLICY-DOC-001: Income Documentation
+Module: Underwriting
+Income documents must be dated within 60 days of application.
+Applies to: all loan applications
+Parameter: income_doc_age_days | Value: 60 | Operator: LTE
+
+POLICY-DOC-002: Appraisal Validity
+Module: Valuation
+Appraisals valid for 180 days from date of inspection.
+Applies to: all property appraisals
+Parameter: appraisal_validity_days | Value: 180 | Operator: LTE
+
+POLICY-DOC-003: High-Value Appraisal
+Module: Valuation
+Properties over $750,000 require two independent appraisals.
+Applies to: properties over $750,000
+Parameter: required_appraisals | Value: 2 | Operator: GTE
+
+============ COMPLIANCE POLICIES ============
+
+POLICY-SEC-001: Information Security
+Module: IT Security
+Information security procedures implemented per bank standards.
+Applies to: all customer data
+Parameter: security_compliant | Value: true | Operator: EQUALS
+
+POLICY-DISC-001: Lending Disclosures
+Module: Compliance
+TILA disclosures provided for all consumer loans.
+Applies to: consumer loans
+Parameter: tila_disclosure | Value: true | Operator: EQUALS

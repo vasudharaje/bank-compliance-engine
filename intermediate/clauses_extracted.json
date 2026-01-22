@@ -1,132 +1,112 @@
 [
   {
-    "clause_id": "REG-MORT-001",
-    "clause_code": "REG-MORT-001",
-    "clause_title": null,
-    "regulation_name": "Retail Mortgage Lending Standards Act",
-    "section": "4.1.a",
-    "effective_date": "2024-01-01",
-    "category": "MORTGAGE",
-    "description": "For all standard retail mortgage loans secured by a principal residence, the Loan-to-Value (LTV) ratio shall not exceed 80% without private mortgage insurance.",
-    "applies_to": null,
-    "conditions": null,
-    "thresholds": [
-      {
-        "parameter": "ltv_standard_max",
-        "value": "80.0",
-        "value_numeric": 80.0,
-        "operator": "LTE",
-        "unit": null,
-        "human_readable": null
-      }
-    ],
-    "compliance_check": "Verify that the LTV ratio does not exceed 80%",
-    "risk_level": "HIGH",
-    "source_text": "REG-MORT-001 - Retail Mortgage Lending Standards Act\nSection: 4.1.a | Effective: 2024-01-01\nText: For all standard retail mortgage loans secured by a principal residence, the Loan-to-Value (LTV) ratio shall not exceed 80% without private mortgage insurance.\nParam: LTV_Standard_Max | Val: 80.0 | Op: LTE",
-    "extracted_at": "2026-01-21T01:57:09.033110"
-  },
-  {
     "clause_id": "REG-MORT-002",
     "clause_code": "REG-MORT-002",
     "clause_title": null,
     "regulation_name": "Retail Mortgage Lending Standards Act",
-    "section": "4.1.b",
-    "effective_date": "2024-01-01",
+    "section": null,
+    "effective_date": null,
     "category": "MORTGAGE",
     "description": "For high-risk borrowers (defined as Credit Score < 600), the maximum allowable Loan-to-Value (LTV) ratio is strictly capped at 75%",
     "applies_to": "high-risk borrowers with a Credit Score < 600",
     "conditions": null,
     "thresholds": [
       {
-        "parameter": "ltv_highest_risk_max",
-        "value": "75.0",
+        "parameter": "ltv_high_risk",
+        "value": "75",
         "value_numeric": 75.0,
         "operator": "LTE",
         "unit": null,
-        "human_readable": "Max LTV for high-risk borrowers capped at 75%"
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "75",
+        "value_numeric": 75.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "75% value"
       }
     ],
     "compliance_check": "Verify that the LTV ratio for high-risk borrowers does not exceed 75%",
     "risk_level": "HIGH",
-    "source_text": "REG-MORT-002 - Retail Mortgage Lending Standards Act\nSection: 4.1.b | Effective: 2024-01-01\nText: For high-risk borrowers (defined as Credit Score < 600), the maximum allowable Loan-to-Value (LTV) ratio is strictly capped at 75%.\nParam: LTV_HighRisk_Max | Val: 75.0 | Op: LTE",
-    "extracted_at": "2026-01-21T01:57:29.376212"
+    "source_text": "REG-MORT-002: High-Risk Borrower LTV\nRegulation: Retail Mortgage Lending Standards Act\nFor high-risk borrowers (defined as Credit Score < 600), the maximum allowable Loan-to-Value (LTV) ratio is strictly capped at 75%.\nParameter: ltv_high_risk | Value: 75 | Operator: LTE",
+    "extracted_at": "2026-01-21T20:08:15.811985"
   },
   {
-    "clause_id": "CLAUSE-003",
-    "clause_code": null,
+    "clause_id": "REG-AGRI-001",
+    "clause_code": "REG-AGRI-001",
     "clause_title": null,
-    "regulation_name": "Anti-Money Laundering (AML) Directive",
-    "section": "12.3",
-    "effective_date": "2023-06-15",
-    "category": "KYC_AML",
-    "description": "All mortgage applicants must provide at least two (2) distinct forms of government-issued identification prior to loan origination.",
-    "applies_to": null,
-    "conditions": null,
+    "regulation_name": "Rural Development Lending Act",
+    "section": null,
+    "effective_date": null,
+    "category": "MORTGAGE",
+    "description": "Any customer from agricultural industry registered in the banking system after 2003 should get 5% discount on loans related to farming equipment.",
+    "applies_to": "customers from agricultural industry",
+    "conditions": "registered after 2003",
     "thresholds": [
       {
-        "parameter": "min_id_count",
-        "value": "2",
-        "value_numeric": 2.0,
-        "operator": "GTE",
-        "unit": null,
+        "parameter": "registration_year",
+        "value": "2003",
+        "value_numeric": 2003.0,
+        "operator": "GT",
+        "unit": "year",
         "human_readable": null
-      }
-    ],
-    "compliance_check": "Verify that all mortgage applicants provide at least two distinct forms of government-issued identification prior to loan origination.",
-    "risk_level": "LOW",
-    "source_text": "REG-KYC-105 - Anti-Money Laundering (AML) Directive\nSection: 12.3 | Effective: 2023-06-15\nText: All mortgage applicants must provide at least two (2) distinct forms of government-issued identification prior to loan origination.\nParam: Min_ID_Count | Val: 2 | Op: GTE",
-    "extracted_at": "2026-01-21T01:57:45.260966"
-  },
-  {
-    "clause_id": "REG-ENV-099",
-    "clause_code": "REG-ENV-099",
-    "clause_title": null,
-    "regulation_name": "Climate Risk & Flood Protection Act",
-    "section": "22.1",
-    "effective_date": "2024-01-01",
-    "category": "CONSUMER_PROTECTION",
-    "description": "Mortgages for properties located in designated 'Zone A' flood areas must require mandatory flood insurance coverage equal to the full replacement cost of the property.",
-    "applies_to": "properties located in designated 'Zone A' flood areas",
-    "conditions": null,
-    "thresholds": [
+      },
       {
-        "parameter": "Flood_Insurance_Mandatory",
-        "value": "true",
-        "value_numeric": true,
+        "parameter": "discount_rate",
+        "value": "5",
+        "value_numeric": 5.0,
         "operator": "EQUALS",
-        "unit": null,
-        "human_readable": "Mandatory flood insurance coverage"
+        "unit": "%",
+        "human_readable": "5% discount"
       }
     ],
-    "compliance_check": "Verify that the mortgage contract includes mandatory flood insurance coverage equal to the full replacement cost of the property.",
-    "risk_level": "HIGH",
-    "source_text": "REG-ENV-099 - Climate Risk & Flood Protection Act\nSection: 22.1 | Effective: 2024-01-01\nText: Mortgages for properties located in designated 'Zone A' flood areas must require mandatory flood insurance coverage equal to the full replacement cost of the property.\nParam: Flood_Insurance_Mandatory | Val: True | Op: EQUALS",
-    "extracted_at": "2026-01-21T01:58:04.495121"
+    "compliance_check": null,
+    "risk_level": "LOW",
+    "source_text": "REG-AGRI-001: Agricultural Discount Program\nRegulation: Rural Development Lending Act\nAny customer from agricultural industry registered in the banking system after 2003 should get 5% discount on loans related to farming equipment.",
+    "extracted_at": "2026-01-21T20:08:31.453268"
   },
   {
-    "clause_id": "REG-INC-201",
-    "clause_code": "REG-INC-201",
+    "clause_id": "REG-MORT-003",
+    "clause_code": "REG-MORT-003",
     "clause_title": null,
-    "regulation_name": "Fair Lending & Affordability Act",
-    "section": "8.4",
-    "effective_date": "2023-01-01",
-    "category": "LENDING",
-    "description": "The Debt-to-Income (DTI) ratio for any qualified mortgage must not exceed 43% of the borrower's gross monthly income.",
+    "regulation_name": "Property Risk Classification Standards",
+    "section": "Tiered Risk",
+    "effective_date": null,
+    "category": "MORTGAGE",
+    "description": "LTV limits vary by property type:\n- Primary residences: Maximum LTV 90%\n- Investment properties: Maximum LTV 85%",
     "applies_to": null,
     "conditions": null,
     "thresholds": [
       {
-        "parameter": "dti_max",
-        "value": "43.0",
-        "value_numeric": 43.0,
-        "operator": "LTE",
-        "unit": null,
+        "parameter": "max_ltv_primary_residences",
+        "value": "90",
+        "value_numeric": 90.0,
+        "operator": "EQUALS",
+        "unit": "%",
         "human_readable": null
+      },
+      {
+        "parameter": "max_ltv_investment_properties",
+        "value": "85",
+        "value_numeric": 85.0,
+        "operator": "EQUALS",
+        "unit": "%",
+        "human_readable": null
+      },
+      {
+        "parameter": "ltv_limit",
+        "value": "90",
+        "value_numeric": 90.0,
+        "operator": "LTE",
+        "unit": "%",
+        "human_readable": "90% value"
       }
     ],
-    "compliance_check": "Calculate the DTI ratio and ensure it does not exceed 43%",
+    "compliance_check": null,
     "risk_level": "LOW",
-    "source_text": "REG-INC-201 - Fair Lending & Affordability Act\nSection: 8.4 | Effective: 2023-01-01\nText: The Debt-to-Income (DTI) ratio for any qualified mortgage must not exceed 43% of the borrower's gross monthly income.\nParam: DTI_Max | Val: 43.0 | Op: LTE",
-    "extracted_at": "2026-01-21T01:58:20.765382"
+    "source_text": "REG-MORT-003: Tiered LTV by Property Type\nRegulation: Property Risk Classification Standards\nLTV limits vary by property type:\n- Primary residences: Maximum LTV 90%\n- Investment properties: Maximum LTV 85%\nClassification: Tiered Risk",
+    "extracted_at": "2026-01-21T20:08:49.981268"
   }
 ]

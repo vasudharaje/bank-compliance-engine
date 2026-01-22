@@ -1,0 +1,18 @@
+COMPLIANCE TEST DATASET - COMPLEX BUT SMALL
+Version: 3.0
+
+REG-MORT-002: High-Risk Borrower LTV
+Regulation: Retail Mortgage Lending Standards Act
+For high-risk borrowers (defined as Credit Score < 600), the maximum allowable Loan-to-Value (LTV) ratio is strictly capped at 75%.
+Parameter: ltv_high_risk | Value: 75 | Operator: LTE
+
+REG-AGRI-001: Agricultural Discount Program
+Regulation: Rural Development Lending Act
+Any customer from agricultural industry registered in the banking system after 2003 should get 5% discount on loans related to farming equipment.
+
+REG-MORT-003: Tiered LTV by Property Type
+Regulation: Property Risk Classification Standards
+LTV limits vary by property type:
+- Primary residences: Maximum LTV 90%
+- Investment properties: Maximum LTV 85%  
+- Classification: Tiered Risk

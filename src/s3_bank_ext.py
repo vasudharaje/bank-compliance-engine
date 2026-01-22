@@ -107,14 +107,14 @@ You must return a valid JSON object with EXACTLY these fields (use null for miss
     "category": "string - one of: MORTGAGE, KYC_AML, LENDING, AFFORDABILITY, COLLATERAL, INSURANCE, IDENTITY, SYSTEM, OTHER",
     "description": "string - the full policy requirement text",
     "applies_to": "string or null - who/what this rule applies to",
-    "conditions": "string or null - triggering conditions",
+    "conditions": "string or null - triggering conditions (e.g., 'credit score < 600', 'registered after 2005')",
     "thresholds": [
         {{
-            "parameter": "string - metric name in snake_case (e.g., ltv_ratio, dti_ratio, min_id_count)",
-            "value": "string - the limit value",
-            "operator": "string - LTE (max/cap), GTE (min/at least), EQUALS (must be), LT (<), GT (>)",
+            "parameter": "string - metric name in snake_case (e.g., ltv_ratio, dti_ratio, min_id_count, discount_rate)",
+            "value": "string - the limit value (use 'true'/'false' for boolean requirements)",
+            "operator": "string - LTE (max/cap), GTE (min/at least), EQUALS (must be/required), LT (<), GT (>)",
             "unit": "string or null - %, count, years, days, etc.",
-            "human_readable": "string - clear summary (e.g., 'Max LTV 80%', 'Min 2 IDs required')"
+            "human_readable": "string - clear summary (e.g., 'Max LTV 80%', 'Min 2 IDs required', '5% discount')"
         }}
     ]
 }}
@@ -125,6 +125,8 @@ THRESHOLD EXTRACTION RULES:
 - "at least two" or "minimum of 2" → operator: GTE, value: "2"  
 - "must not exceed 43%" → operator: LTE, value: "43"
 - "required" or "mandatory" → operator: EQUALS, value: "true"
+- "should get 5% discount" → parameter: "discount_rate", value: "5", operator: "EQUALS", unit: "%"
+- "registered after 2005" → parameter: "registration_year", value: "2005", operator: "GT", unit: "year"
 
 RULE TEXT:
 {clause_text}
@@ -299,6 +301,72 @@ def identify_rules_with_llm(text: str) -> list[str]:
 
 
 # =====================================================
+# HYBRID EXTRACTION LOGIC
+# =====================================================
+def enrich_thresholds_with_regex(clause_data: dict) -> dict:
+    """
+    Fallback mechanism: If LLM missed thresholds but text has numbers, extract them regex-style.
+    Specifically targets:
+    - Percentages (e.g., "5% discount")
+    - Years (e.g., "after 2005")
+    """
+    text = clause_data.get("description", "") or clause_data.get("source_text", "")
+    existing_params = {t.get("parameter") for t in clause_data.get("thresholds", [])}
+    
+    # Check for Percentages (Discounts/Limits) if not already found
+    # Pattern: number + % + optional nouns
+    perc_matches = re.findall(r'(\d+(?:\.\d+)?)\s*%\s*([a-zA-Z]+)?', text)
+    for val, noun in perc_matches:
+        param_name = f"{noun.lower()}_rate" if noun else "generic_percentage"
+        # Refine common names
+        if "discount" in text.lower(): param_name = "discount_rate"
+        elif "ltv" in text.lower(): param_name = "ltv_limit"
+        
+        # Avoid duplicates
+        if param_name in existing_params: continue
+        
+        try:
+            val_num = float(val)
+        except:
+            val_num = None
+            
+        clause_data["thresholds"].append({
+            "parameter": param_name,
+            "value": val,
+            "value_numeric": val_num,
+            "operator": "EQUALS" if "discount" in text.lower() else "LTE",
+            "unit": "%",
+            "human_readable": f"{val}% {noun or 'value'}"
+        })
+        existing_params.add(param_name)
+
+    # Check for Years (e.g., "after 2005")
+    # Pattern: "after" or "since" + year
+    year_matches = re.findall(r'(after|since|before)\s+(20\d{2})', text.lower())
+    for prep, year in year_matches:
+        param_name = "registration_year" if "register" in text.lower() else "year_condition"
+        operator = "GT" if prep in ["after", "since"] else "LT"
+        
+        if param_name in existing_params: continue
+        
+        try:
+            val_num = float(year)
+        except:
+            val_num = None
+            
+        clause_data["thresholds"].append({
+            "parameter": param_name,
+            "value": year,
+            "value_numeric": val_num,
+            "operator": operator,
+            "unit": "year",
+            "human_readable": f"{prep} {year}"
+        })
+        existing_params.add(param_name)
+    
+    return clause_data
+
+# =====================================================
 # EXTRACTION LOGIC
 # =====================================================
 def extract_policy_rule(rule_text: str, rule_index: int) -> dict:
@@ -319,6 +387,9 @@ def extract_policy_rule(rule_text: str, rule_index: int) -> dict:
             if key in extracted and extracted[key] is not None:
                 result[key] = extracted[key]
         
+        # Enrich with Regex
+        result = enrich_thresholds_with_regex(result)
+
         if extracted.get("rule_code"):
             result["rule_id"] = extracted["rule_code"]
         

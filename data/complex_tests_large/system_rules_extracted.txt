@@ -1,0 +1,39 @@
+================================================================================
+SYSTEM RULES CONFIGURATION - TEST VERSION
+System: LoanOrigination v4.2
+Export Date: 2024-01-20
+================================================================================
+
+rule_id,rule_name,system_module,parameter_name,operator,threshold_value,data_type,last_deployment_date,description
+
+SYS-R-100,LTV Standard Check,Mortgage Underwriting Engine,ltv_ratio,LTE,80,Percent,2024-01-01,Standard LTV cap for conventional mortgages
+
+SYS-R-101,LTV High Risk Check,Risk Assessment Module,ltv_high_risk,LTE,80,Percent,2024-01-01,LTV cap for high-risk borrowers - MISCONFIGURED should be 75
+
+SYS-R-102,DTI Maximum Check,Affordability Module,dti_ratio,LTE,45,Percent,2024-01-01,Maximum DTI - MISCONFIGURED 2% above regulation
+
+SYS-R-103,ID Count Validation,KYC Module,id_document_count,GTE,1,Integer,2023-12-01,Minimum ID count check - MISCONFIGURED should be 2
+
+SYS-R-104,Flood Insurance Flag,Property Risk Module,flood_insurance,EQUALS,true,Boolean,2024-01-01,Flood insurance requirement for Zone A
+
+SYS-R-105,Front-End DTI Check,Affordability Module,front_end_dti,LTE,28,Percent,2024-01-01,Housing expense ratio limit
+
+SYS-R-106,Discount Rate Agricultural,Loan Pricing Engine,agri_discount_rate,EQUALS,5,Percent,2023-06-01,Agricultural customer discount
+
+SYS-R-107,Registration Year Check,Eligibility Module,min_registration_year,GTE,2003,Year,2023-06-01,Minimum registration year for agricultural discount
+
+SYS-R-108,Income Doc Age,Document Validation,income_doc_max_age,LTE,90,Days,2024-01-01,Maximum age for income documents
+
+SYS-R-109,Appraisal Age Check,Document Validation,appraisal_max_age,LTE,120,Days,2024-01-01,Maximum age for property appraisal
+
+SYS-R-110,High Value ID Count,KYC Enhanced,id_count_high_value,GTE,3,Integer,2024-01-01,ID requirement for loans over $500K
+
+SYS-R-111,Investment LTV Check,Commercial Module,ltv_investment,LTE,85,Percent,2024-01-01,Investment property LTV cap
+
+SYS-R-112,Processing Time Agricultural,SLA Module,agri_processing_days,LTE,5,Days,2023-06-01,Processing time for agricultural priority
+
+SYS-R-113,Environmental Assessment,Risk Module,env_assessment_required,EQUALS,true,Boolean,2024-01-01,Environmental check for commercial over $1M
+
+SYS-R-114,TILA Disclosure Check,Compliance Module,tila_disclosed,EQUALS,true,Boolean,2024-01-01,Truth in Lending disclosure verification
+
+SYS-R-115,PEP Enhanced Check,AML Module,pep_enhanced_dd,EQUALS,true,Boolean,2024-01-01,Enhanced due diligence for PEPs

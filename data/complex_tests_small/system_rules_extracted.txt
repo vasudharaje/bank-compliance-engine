@@ -1,0 +1,5 @@
+SYSTEM RULES - SMALL COMPLEX TEST
+
+SYS-R-100,LTV High Risk Check,Risk Module,ltv_high_risk,LTE,80,Percent,2024-01-01,LTV cap for high-risk borrowers
+SYS-R-101,Agricultural Discount,Loan Pricing,discount_rate,EQUALS,5,Percent,2023-01-01,Discount for agricultural customers
+SYS-R-102,Investment LTV Check,Commercial Module,ltv_investment,LTE,85,Percent,2024-01-01,Investment property LTV cap
